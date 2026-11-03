@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if jobs_pending %}<meta http-equiv="refresh" content="5">{% endif %}
+<title>{% block title %}Lead Agent{% endblock %} · WhatsApp Lead Agent</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span> WhatsApp Lead Agent</div>
+  <nav>
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('main.dashboard') }}" class="{{ 'on' if ep=='main.dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('main.leads') }}" class="{{ 'on' if ep in ('main.leads','main.lead') }}">Leads</a>
+    <a href="{{ url_for('main.review') }}" class="{{ 'on' if ep=='main.review' }}">Review &amp; send</a>
+    <a href="{{ url_for('main.followups') }}" class="{{ 'on' if ep=='main.followups' }}">Follow-ups</a>
+    <a href="{{ url_for('main.limits_page') }}" class="{{ 'on' if ep=='main.limits_page' }}">Limits</a>
+  </nav>
+  <div class="chips">
+    <span class="chip">AI: {{ model }}</span>
+    <span class="chip {{ 'warn' if provider=='mock' }}">WhatsApp: {{ 'test mode' if provider=='mock' else 'live' }}</span>
+  </div>
+</header>
+<main>
+  {% if jobs_pending %}<div class="banner busy">⏳ Local AI is working on {{ jobs_pending }} job(s)… this page refreshes itself.</div>{% endif %}
+  {% if last_error %}<div class="banner error">Last background error: {{ last_error }}</div>{% endif %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="banner {{ cat if cat != 'message' else '' }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

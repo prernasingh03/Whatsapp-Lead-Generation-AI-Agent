@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Review & send{% endblock %}
+{% block body %}
+<section class="card toolbar">
+  <div><h2>Review AI drafts</h2><p class="muted small">Nothing is sent until you press <b>Approve &amp; send</b>. Edit any message first. {{ lim.remaining }} new contacts left today.</p></div>
+  <form method="post" action="{{ url_for('main.draft_top') }}" class="filters">
+    <label class="inline">Min score <input name="min_score" type="number" value="60" min="0" max="100"></label>
+    <label class="inline">How many <input name="count" type="number" value="10" min="1" max="100"></label>
+    <button class="btn">Draft for top leads</button>
+  </form>
+</section>
+
+{% for it in items %}{% set d = it.d %}
+<section class="card draft-card">
+  <div class="draft-head">
+    <div><a href="{{ url_for('main.lead', lead_id=d.lid) }}"><b>{{ d.name }}</b></a>
+      <span class="muted small">{{ d.category or '' }} · {{ d.city or '' }} · +{{ d.norm_phone }}</span></div>
+    <div><span class="pill">{{ d.kind }}</span> {% if d.ai_score is not none %}<span class="score {{ d.ai_fit }}">{{ d.ai_score }}</span>{% endif %}</div>
+  </div>
+  {% if it.last_in %}<div class="bubble in">{{ it.last_in }}</div>{% endif %}
+  <form method="post" action="{{ url_for('main.approve', draft_id=d.id) }}">
+    <textarea name="body" rows="4">{{ d.body }}</textarea>
+    <div class="draft-foot">
+      <span class="small {{ 'ok-text' if it.allowed else 'err-text' }}">{{ '✓' if it.allowed else '✕' }} {{ it.reason }}</span>
+      <div class="actions">
+        <button class="btn ghost" formaction="{{ url_for('main.reject', draft_id=d.id) }}">Reject</button>
+        <button class="btn" {{ 'disabled' if not it.allowed }}>Approve &amp; send</button>
+      </div>
+    </div>
+  </form>
+</section>
+{% else %}
+<section class="card"><p class="muted">No drafts waiting. Use “Draft for top leads”, or open a lead and press “Draft outreach”.</p></section>
+{% endfor %}
+
+{% if recent %}
+<section class="card">
+  <h2>Recent decisions</h2>
+  <table>
+    {% for d in recent %}
+    <tr><td><span class="pill {{ d.status }}">{{ d.status }}</span></td><td><a href="{{ url_for('main.lead', lead_id=d.lead_id) }}">{{ d.name }}</a></td>
+        <td class="small">{{ d.body[:110] }}{% if d.reason %}<div class="muted">{{ d.reason }}</div>{% endif %}</td><td class="small muted">{{ d.decided_at|short }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

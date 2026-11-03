@@ -1,0 +1,11 @@
+name,category,city,address,phone,email,website,rating,notes,opted_in
+Sharma Dental Care,dentist,New Delhi,"Okhla Phase 2",+91 98111 22233,,,4.6,Busy clinic; books appointments by phone only,yes
+Green Leaf Cafe,cafe,New Delhi,"Kalkaji",09811 445566,greenleafcafe@example.com,,4.3,Popular with students,yes
+Urban Fit Gym,gym,Noida,"Sector 18",+91-9899001122,,https://urbanfit.example.com,3.9,,no
+Royal Realty Pvt Ltd,real_estate,Gurugram,"MG Road",9810077788,,,4.1,Posts listings on Facebook,yes
+Glow Beauty Salon,salon,New Delhi,"Lajpat Nagar",+91 97177 33445,,,4.8,,yes
+Sharma Dental Care Pvt. Ltd.,dentist,New Delhi,,+91 98111 22233,sharmadental@example.com,,,Duplicate with extra email,
+Kumar Electronics,electronics,Faridabad,"NIT 5",+91 99999 88877,,http://www.kumar-electronics.example.com,3.5,Large shop already on Amazon,no
+Fresh Bakes,bakery,New Delhi,"Saket",,,,4.4,No phone listed,
+Green Leaf Café,cafe,New Delhi,,,,,,Same cafe typed differently,
+City Physio Clinic,clinic,Noida,"Sector 62",8800112233,,https://cityphysio.example.com,4.7,Has website but no online booking,yes

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Leads{% endblock %}
+{% block body %}
+<section class="grid3">
+  <form class="card" method="post" action="{{ url_for('main.find') }}">
+    <h2>Find local businesses</h2>
+    <p class="muted small">Free search on OpenStreetMap. Phone numbers are only included where the business listed one.</p>
+    <label>Type <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <label>City / area <input name="city" placeholder="e.g. Okhla, New Delhi" required></label>
+    <label>Max results <input name="limit" type="number" value="40" min="1" max="200"></label>
+    <label class="check"><input type="checkbox" name="autoscore" checked> Score with AI after saving</label>
+    <button class="btn">Search &amp; save</button>
+  </form>
+  <form class="card" method="post" action="{{ url_for('main.import_csv') }}" enctype="multipart/form-data">
+    <h2>Import CSV</h2>
+    <p class="muted small">Columns: name, category, city, address, phone, email, website, rating, notes, opted_in. Duplicates are merged automatically.</p>
+    <input type="file" name="file" accept=".csv" required>
+    <label class="check"><input type="checkbox" name="autoscore" checked> Score with AI after import</label>
+    <button class="btn">Import</button>
+  </form>
+  <form class="card" method="post" action="{{ url_for('main.add_lead') }}">
+    <h2>Add one lead</h2>
+    <input name="name" placeholder="Business name" required>
+    <div class="row"><input name="category" placeholder="Category"><input name="city" placeholder="City"></div>
+    <div class="row"><input name="phone" placeholder="Phone / WhatsApp"><input name="website" placeholder="Website"></div>
+    <label class="check"><input type="checkbox" name="opted_in"> They agreed to be contacted on WhatsApp</label>
+    <button class="btn">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="toolbar">
+    <form method="get" class="filters">
+      <input name="q" value="{{ q }}" placeholder="Search name, city, phone…">
+      <select name="status" onchange="this.form.submit()"><option value="">All statuses</option>
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s==status }}>{{ s.replace('_',' ') }}</option>{% endfor %}</select>
+      <button class="btn ghost">Filter</button>
+    </form>
+    <form method="post" action="{{ url_for('main.score_all') }}"><button class="btn">Score all unscored</button></form>
+  </div>
+  <table>
+    <thead><tr><th>Score</th><th>Business</th><th>Contact</th><th>AI summary</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for l in leads %}
+      <tr>
+        <td>{% if l.ai_score is not none %}<span class="score {{ l.ai_fit }}">{{ l.ai_score }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><a href="{{ url_for('main.lead', lead_id=l.id) }}"><b>{{ l.name }}</b></a>
+            <div class="muted small">{{ l.category or '' }} · {{ l.city or '' }}{% if l.duplicate_hits %} · <span class="dupe-tag">{{ l.duplicate_hits }} dup merged</span>{% endif %}</div></td>
+        <td class="small">{{ l.phone or '—' }}{% if l.opted_in %} <span class="pill ok">opt-in</span>{% endif %}<div class="muted">{{ l.website or '' }}</div></td>
+        <td class="small">{{ l.ai_summary or '' }}</td>
+        <td><span class="pill {{ l.status }}">{{ l.status.replace('_',' ') }}</span></td>
+        <td><form method="post" action="{{ url_for('main.lead_action', lead_id=l.id, action='draft') }}"><button class="btn small ghost">Draft</button></form></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No leads yet — find businesses or import <code>sample_data/leads.csv</code>.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

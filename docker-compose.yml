@@ -1,0 +1,41 @@
+# WhatsApp Lead Generation AI Agent
+#
+# Default (recommended on an Intel Mac): Ollama runs natively on the Mac,
+# the app runs in Docker and reaches it at host.docker.internal:11434.
+#   docker compose up --build
+#
+# Alternative: run Ollama inside Docker too (slower on Mac — no GPU in Docker):
+#   OLLAMA_URL=http://ollama:11434 docker compose --profile ollama-in-docker up --build
+#   docker compose exec ollama ollama pull llama3.2
+
+services:
+  app:
+    build: .
+    container_name: wa-lead-agent
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      DB_PATH: /data/leads.db
+      HOST: 0.0.0.0
+    volumes:
+      - ./data:/data          # SQLite database lives in ./data on your Mac
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: wa-lead-ollama
+    profiles: ["ollama-in-docker"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_models:

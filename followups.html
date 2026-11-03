@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Follow-ups{% endblock %}
+{% block body %}
+<section class="card toolbar">
+  <div><h2>Follow-ups</h2>
+    <p class="muted small">After an outreach is sent, a follow-up is scheduled {{ after|int }}h later (max {{ max }}). If the lead replies, it is cancelled. When due, the AI writes a draft and it waits in Review for your approval.</p></div>
+  <form method="post" action="{{ url_for('main.followups_run') }}" class="filters">
+    <button class="btn ghost">Check due now</button>
+    <button class="btn" name="force" value="1" title="Testing helper">Make all due now (test)</button>
+  </form>
+</section>
+<section class="card">
+  <table>
+    <thead><tr><th>Lead</th><th>Attempt</th><th>Due (UTC)</th><th>Status</th><th>Lead status</th></tr></thead>
+    {% for f in rows %}
+    <tr><td><a href="{{ url_for('main.lead', lead_id=f.lead_id) }}">{{ f.name }}</a></td><td>#{{ f.attempt }}</td><td>{{ f.due_at|short }}</td>
+        <td><span class="pill {{ f.status }}">{{ f.status }}</span></td><td><span class="pill {{ f.lead_status }}">{{ f.lead_status.replace('_',' ') }}</span></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Nothing scheduled yet. Send an outreach message first.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+{% if not ai_up %}
+<div class="banner error">Ollama is not reachable at the configured URL. Start the Ollama app on your Mac (or run <code>ollama serve</code>). Until then the agent uses simple rule-based fallbacks.</div>
+{% elif not model_ok %}
+<div class="banner error">Ollama is running but model <b>{{ model }}</b> is not downloaded. In Terminal run: <code>ollama pull {{ model }}</code></div>
+{% endif %}
+
+<section class="kpis">
+  <div class="kpi"><b>{{ s.total }}</b><span>Leads</span></div>
+  <div class="kpi"><b>{{ s.fit.high }}</b><span>High-fit leads</span></div>
+  <div class="kpi"><b>{{ s.pending }}</b><span>Drafts to review</span></div>
+  <div class="kpi"><b>{{ s.sent }}</b><span>Messages sent</span></div>
+  <div class="kpi"><b>{{ s.replies }}</b><span>Replies received</span></div>
+  <div class="kpi"><b>{{ s.dupes }}</b><span>Duplicates caught</span></div>
+</section>
+
+<section class="grid2">
+  <div class="card">
+    <h2>Pipeline</h2>
+    <table class="tight">
+      {% for k in ['new','scored','contacted','replied','interested','not_interested','opted_out'] %}
+      <tr><td><span class="pill {{ k }}">{{ k.replace('_',' ') }}</span></td><td class="num">{{ s[k] }}</td>
+          <td><div class="bar"><i style="width: {{ (100 * s[k] / s.total) if s.total else 0 }}%"></i></div></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>WhatsApp limits (rolling 24h)</h2>
+    <p class="big">{{ lim.used_24h }} <small>/ {{ lim.effective_limit }} new contacts used</small></p>
+    <div class="bar wide"><i style="width: {{ (100 * lim.used_24h / lim.effective_limit) if lim.effective_limit else 0 }}%"></i></div>
+    <p class="muted">Tier {{ lim.tier_limit }} × safety margin. Replies inside a customer's 24h window don't count. {{ s.followups }} follow-ups scheduled.</p>
+    <a class="btn ghost" href="{{ url_for('main.limits_page') }}">How limits work</a>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="card">
+    <h2>Top AI-scored leads</h2>
+    {% if top %}
+    <table>
+      {% for l in top %}
+      <tr><td><a href="{{ url_for('main.lead', lead_id=l.id) }}">{{ l.name }}</a><div class="muted small">{{ l.category or '' }} · {{ l.city or '' }}</div></td>
+          <td><span class="score {{ l.ai_fit }}">{{ l.ai_score }}</span></td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">No scored leads yet. <a href="{{ url_for('main.leads') }}">Import or find leads →</a></p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Latest replies</h2>
+    {% if recent %}
+    <ul class="feed">
+      {% for m in recent %}
+      <li><a href="{{ url_for('main.lead', lead_id=m.lead_id) }}">{{ m.name }}</a> {% if m.intent %}<span class="pill {{ m.intent }}">{{ m.intent.replace('_',' ') }}</span>{% endif %}
+        <div>“{{ m.body[:120] }}”</div><span class="muted small">{{ m.created_at|short }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No replies yet.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

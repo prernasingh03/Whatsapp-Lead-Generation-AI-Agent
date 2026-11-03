@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ l.name }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('main.leads') }}">← All leads</a></p>
+<section class="grid2">
+  <div class="card">
+    <h1>{{ l.name }} <span class="pill {{ l.status }}">{{ l.status.replace('_',' ') }}</span></h1>
+    <dl>
+      <dt>Category</dt><dd>{{ l.category or '—' }}</dd>
+      <dt>Location</dt><dd>{{ l.address or '' }} {{ l.city or '' }}</dd>
+      <dt>Phone</dt><dd>{{ l.phone or '—' }} {% if l.norm_phone %}<span class="muted small">(+{{ l.norm_phone }})</span>{% endif %}</dd>
+      <dt>Email</dt><dd>{{ l.email or '—' }}</dd>
+      <dt>Website</dt><dd>{% if l.website %}<a href="{{ l.website if '://' in l.website else 'https://' ~ l.website }}" target="_blank" rel="noopener">{{ l.website }}</a>{% else %}—{% endif %}</dd>
+      <dt>Source</dt><dd>{{ l.source or '—' }}</dd>
+      <dt>Opt-in</dt><dd>{{ 'Yes' if l.opted_in else 'No' }}</dd>
+      <dt>Duplicates merged</dt><dd>{{ l.duplicate_hits }}</dd>
+      {% if l.notes %}<dt>Notes</dt><dd>{{ l.notes }}</dd>{% endif %}
+    </dl>
+    <div class="actions">
+      <form method="post" action="{{ url_for('main.lead_action', lead_id=l.id, action='score') }}"><button class="btn ghost">Re-score</button></form>
+      <form method="post" action="{{ url_for('main.lead_action', lead_id=l.id, action='draft') }}"><button class="btn">Draft outreach</button></form>
+      {% if not l.opted_in %}<form method="post" action="{{ url_for('main.lead_action', lead_id=l.id, action='optin') }}"><button class="btn ghost">Mark opted in</button></form>{% endif %}
+      {% if l.status != 'opted_out' %}<form method="post" action="{{ url_for('main.lead_action', lead_id=l.id, action='optout') }}"><button class="btn danger ghost">Opt out</button></form>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>AI analysis</h2>
+    {% if l.ai_score is not none %}
+      <p class="big"><span class="score {{ l.ai_fit }} lg">{{ l.ai_score }}</span> <small>{{ l.ai_fit }} fit</small></p>
+      <p>{{ l.ai_summary }}</p>
+      <ul>{% for r in l.ai_reasons|reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Not scored yet.</p>{% endif %}
+    <h2>Sending rules</h2>
+    <p class="{{ 'ok-text' if can_send else 'err-text' }}">{{ '✓' if can_send else '✕' }} {{ send_reason }}</p>
+    {% if window %}<p class="muted small">24h reply window open until {{ closes.isoformat()|short }} UTC</p>{% endif %}
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="card">
+    <h2>Conversation</h2>
+    <div class="chat">
+      {% for m in msgs %}
+        <div class="bubble {{ m.direction }}">{{ m.body }}<span>{{ m.created_at|short }}{% if m.intent %} · {{ m.intent.replace('_',' ') }}{% endif %}</span></div>
+      {% else %}<p class="muted">No messages yet.</p>{% endfor %}
+    </div>
+    {% if provider == 'mock' %}
+    <form method="post" action="{{ url_for('main.lead_action', lead_id=l.id, action='simulate') }}" class="row">
+      <input name="text" placeholder="Test mode: type a reply as if this business sent it">
+      <button class="btn ghost">Simulate reply</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Drafts</h2>
+    {% for d in drafts %}
+      <div class="draft {{ d.status }}">
+        <div class="meta"><span class="pill">{{ d.kind }}</span> <span class="pill {{ d.status }}">{{ d.status }}</span> <span class="muted small">{{ d.created_at|short }}</span></div>
+        {% if d.status == 'pending' %}
+          <form method="post" action="{{ url_for('main.approve', draft_id=d.id) }}">
+            <textarea name="body" rows="4">{{ d.body }}</textarea>
+            <div class="actions"><button class="btn">Approve &amp; send</button>
+              <button class="btn ghost" formaction="{{ url_for('main.reject', draft_id=d.id) }}">Reject</button></div>
+          </form>
+        {% else %}<p>{{ d.body }}</p>{% if d.reason %}<p class="muted small">{{ d.reason }}</p>{% endif %}{% endif %}
+      </div>
+    {% else %}<p class="muted">No drafts.</p>{% endfor %}
+    {% if fups %}<h2>Follow-ups</h2>
+      <ul>{% for f in fups %}<li>#{{ f.attempt }} due {{ f.due_at|short }} — <span class="pill {{ f.status }}">{{ f.status }}</span></li>{% endfor %}</ul>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Limits{% endblock %}
+{% block body %}
+<section class="grid2">
+  <div class="card">
+    <h2>Today's usage</h2>
+    <p class="big">{{ lim.used_24h }} <small>/ {{ lim.effective_limit }} unique new contacts (rolling 24h)</small></p>
+    <div class="bar wide"><i style="width: {{ (100 * lim.used_24h / lim.effective_limit) if lim.effective_limit else 0 }}%"></i></div>
+    <dl>
+      <dt>Provider</dt><dd>{{ 'Test mode (mock — nothing leaves your Mac)' if lim.provider == 'mock' else 'WhatsApp Cloud API (live)' }}</dd>
+      <dt>Your tier</dt><dd>{{ lim.tier_limit }} (set <code>DAILY_NEW_CONTACT_LIMIT</code>)</dd>
+      <dt>Safety margin</dt><dd>{{ (cfg.SAFETY_MARGIN * 100)|int }}% of tier</dd>
+      <dt>Opt-in required</dt><dd>{{ 'Yes' if lim.require_opt_in else 'No (not recommended)' }}</dd>
+      <dt>First-contact template</dt><dd>{{ lim.template or 'not set' }}</dd>
+      <dt>Gap between sends</dt><dd>{{ cfg.MIN_SECONDS_BETWEEN_SENDS }} s</dd>
+    </dl>
+  </div>
+  <div class="card prose">
+    <h2>WhatsApp rules this agent enforces</h2>
+    <ol>
+      <li><b>Opt-in.</b> WhatsApp only allows messaging people who agreed to hear from you. Leads found on maps have <i>not</i> opted in — mark a lead opted in only after they agree (e.g. by phone, form, or they message you first).</li>
+      <li><b>24-hour window.</b> When someone messages you, you can reply freely for 24 hours. Outside that window, Meta only allows pre-approved <b>template</b> messages.</li>
+      <li><b>Messaging limit.</b> Counts unique people you message <i>outside</i> a 24h window. New business portfolios start at <b>250</b>, then 2,000 → 10,000 → 100,000 → unlimited. Shared by all numbers in your portfolio.</li>
+      <li><b>Opt-outs.</b> If someone says “stop” or “don't message me”, the lead is closed and nothing more is sent.</li>
+      <li><b>Quality.</b> Many blocks or reports lower your number's quality rating and can get it restricted. That's why every message needs your approval.</li>
+    </ol>
+  </div>
+</section>
+{% endblock %}
