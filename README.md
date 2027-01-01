@@ -13,7 +13,7 @@ I built this to automate the most repetitive part of sales outreach. The whole A
 
 ---
 
-## 💡 Why I built this
+## 💡 Why I built this?
 
 Finding leads and messaging them one by one on WhatsApp takes hours: searching for businesses, copying numbers, writing a message for each one, remembering who to follow up with, and keeping track of who said "not interested".
 
